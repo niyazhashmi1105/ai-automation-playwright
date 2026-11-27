@@ -10,6 +10,8 @@ trigger:
   branches:
     include: [main]
 
+# PR validation: Azure Repos ignores this block; the main branch policy "Build validation"
+# runs this pipeline on every PR into main. Kept for GitHub-hosted repos.
 pr:
   branches:
     include: [main]
