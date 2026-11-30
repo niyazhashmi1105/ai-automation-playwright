@@ -59,6 +59,7 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 0 # coverage gate diffs against main
+            persistCredentials: true # lets the coverage gate `git fetch` the PR target branch
           - template: .azure/steps/setup-node.yml
           - script: npm run typecheck
             displayName: Typecheck
@@ -135,7 +136,8 @@ stages:
       - job: merge_reports
         displayName: Merge reports
         dependsOn: [api_tests, web_tests]
-        condition: succeededOrFailed()
+        # Run when at least one test job ran (not when static checks failed and tests were skipped).
+        condition: and(not(canceled()), or(in(dependencies.api_tests.result, 'Succeeded', 'SucceededWithIssues', 'Failed'), in(dependencies.web_tests.result, 'Succeeded', 'SucceededWithIssues', 'Failed')))
         timeoutInMinutes: 10
         steps:
           - checkout: self
